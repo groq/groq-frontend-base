@@ -56,9 +56,10 @@ export function useCompletion({
 			});
 
 			if (!response.ok) {
+				// Error responses are not always JSON (e.g. Next.js error pages are HTML)
+				const errorBody = await response.json().catch(() => null);
 				throw new Error(
-					(await response.json()).error ||
-						`Request failed with code ${response.status}`,
+					errorBody?.error || `Request failed with code ${response.status}`,
 				);
 			}
 

@@ -3,11 +3,9 @@ import type { NextRequest } from "next/server";
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 
-const groq = new Groq({
-	apiKey: GROQ_API_KEY,
-});
-
 export async function POST(req: NextRequest) {
+	// Create the client per request: `new Groq()` throws when the key is missing,
+	// and doing that at module load makes the whole route fail with an HTML error page.
 	if (!GROQ_API_KEY) {
 		return new Response(
 			JSON.stringify({
@@ -18,6 +16,10 @@ export async function POST(req: NextRequest) {
 			},
 		);
 	}
+
+	const groq = new Groq({
+		apiKey: GROQ_API_KEY,
+	});
 
 	try {
 		const body = await req.json();
